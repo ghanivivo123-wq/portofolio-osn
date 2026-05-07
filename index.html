@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghaniyul — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       CSS VARIABLES & RESET
+    ============================================= */
+    :root {
+      --bg-primary: #03050f;
+      --bg-secondary: #070b1a;
+      --bg-card: rgba(10, 18, 40, 0.6);
+      --neon-blue: #00d4ff;
+      --neon-cyan: #0ff5c8;
+      --neon-purple: #a855f7;
+      --neon-pink: #f059da;
+      --text-primary: #e8edf8;
+      --text-secondary: #8899bb;
+      --text-dim: #445577;
+      --border-glow: rgba(0, 212, 255, 0.2);
+      --border-bright: rgba(0, 212, 255, 0.6);
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.07);
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* =============================================
+       CUSTOM CURSOR
+    ============================================= */
+    #cursor {
+      width: 12px; height: 12px;
+      background: var(--neon-blue);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+      box-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+    }
+    body:hover #cursor { opacity: 1; }
+
+    /* =============================================
+       CANVAS BACKGROUND
+    ============================================= */
+    #canvas-bg {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+
+    /* =============================================
+       SCROLLBAR
+    ============================================= */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 2px; }
+
+    /* =============================================
+       NAVIGATION
+    ============================================= */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 20px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(3, 5, 15, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 60px;
+    }
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--neon-blue);
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-logo::before {
+      content: '> ';
+      color: var(--neon-cyan);
+    }
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px;
+      background: var(--neon-blue);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      box-shadow: 0 0 8px var(--neon-blue);
+    }
+    .nav-links a:hover { color: var(--neon-blue); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    
+    .admin-link {
+      color: var(--neon-pink) !important;
+    }
+    .admin-link::after {
+      background: var(--neon-pink) !important;
+      box-shadow: 0 0 8px var(--neon-pink) !important;
+    }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      width: 24px; height: 2px;
+      background: var(--neon-blue);
+      border-radius: 2px;
+      transition: all 0.3s;
+      display: block;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile nav menu */
+    .mobile-menu {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(3, 5, 15, 0.97);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 32px;
+    }
+    .mobile-menu.active { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--neon-blue); }
+
+    /* =============================================
+       SECTIONS COMMON
+    ============================================= */
+    section {
+      position: relative; z-index: 1;
+      padding: 100px 60px;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--neon-cyan);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-label::before { content: '// '; color: var(--text-dim); }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .section-divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--neon-blue), transparent);
+      margin-bottom: 50px;
+      box-shadow: 0 0 10px var(--neon-blue);
+    }
+
+    /* =============================================
+       HERO SECTION
+    ============================================= */
+    #home {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding-top: 120px;
+      padding-bottom: 60px;
+    }
+    .hero-inner {
+      max-width: 900px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--neon-cyan);
+      letter-spacing: 0.15em;
+      border: 1px solid rgba(15, 245, 200, 0.25);
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+      background: rgba(15, 245, 200, 0.05);
+      animation: fadeUp 0.6s ease forwards;
+    }
+    .hero-badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .hero-headline {
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s ease 0.1s both;
+    }
+    .hero-headline .name-accent {
+      display: block;
+      background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-cyan) 50%, var(--neon-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.4));
+    }
+
+    .hero-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 48px;
+      min-height: 2.5em;
+      animation: fadeUp 0.7s ease 0.2s both;
+    }
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px; height: 1em;
+      background: var(--neon-blue);
+      vertical-align: text-bottom;
+      animation: blink 0.8s step-end infinite;
+      margin-left: 2px;
+      box-shadow: 0 0 8px var(--neon-blue);
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-cta {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border-radius: 4px;
+      cursor: none;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary {
+      background: transparent;
+      color: var(--neon-blue);
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.15), inset 0 0 15px rgba(0, 212, 255, 0.05);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+    .btn-primary:hover::before { left: 100%; }
+    .btn-primary:hover {
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.4), 0 0 60px rgba(0, 212, 255, 0.15), inset 0 0 30px rgba(0, 212, 255, 0.1);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      color: #fff;
+      border: 1px solid transparent;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 212, 255, 0.3), 0 0 60px rgba(168, 85, 247, 0.2);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px; left: 60px;
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      animation: fadeUp 1s ease 0.8s both;
+    }
+    .hero-scroll-line {
+      width: 40px; height: 1px;
+      background: linear-gradient(90deg, var(--neon-blue), transparent);
+    }
+
+    /* =============================================
+       ABOUT SECTION
+    ============================================= */
+    #about { background: var(--bg-secondary); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-text p {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+    .about-text p strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .stat-card:hover { border-color: var(--border-glow); transform: translateY(-4px); }
+    .stat-card:hover::before { opacity: 1; }
+    .stat-number {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--neon-blue);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .skills-wrap {
+      margin-top: 32px;
+    }
+    .skills-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .skill-tags {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 5px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 3px;
+      color: var(--text-secondary);
+      background: var(--glass-bg);
+      transition: all 0.2s;
+    }
+    .skill-tag:hover {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    /* =============================================
+       PROJECTS SECTION
+    ============================================= */
+    #projects { background: var(--bg-primary); }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 36px 32px;
+      backdrop-filter: blur(10px);
+      transition: all 0.4s;
+      position: relative; overflow: hidden;
+      cursor: none;
+    }
+    .project-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 12px;
+      padding: 1px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .project-card:hover { transform: translateY(-8px); border-color: transparent; }
+    .project-card:hover::after { opacity: 1; }
+    .project-card:hover .project-glow {
+      opacity: 1;
+    }
+    .project-glow {
+      position: absolute;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.08) 0%, transparent 70%);
+      top: -80px; right: -80px;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+    .project-icon {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .project-num {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--neon-blue);
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+    .project-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+    .project-desc {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .project-tags {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .project-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 4px 10px;
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.15);
+      border-radius: 2px;
+      color: var(--neon-blue);
+      letter-spacing: 0.05em;
+    }
+
+    /* =============================================
+       OSN ARCHIVE SECTION
+    ============================================= */
+    #osn-archive { background: var(--bg-secondary); }
+    .osn-intro {
+      max-width: 650px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+    .osn-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 32px;
+    }
+    .osn-tab {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border: 1px solid var(--glass-border);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: none;
+      transition: all 0.3s;
+    }
+    .osn-tab.active, .osn-tab:hover {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      background: rgba(0, 212, 255, 0.07);
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+    }
+    .osn-content { display: none; }
+    .osn-content.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .problem-list { display: flex; flex-direction: column; gap: 12px; }
+    .problem-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 18px 24px;
+      transition: all 0.3s;
+    }
+    .problem-item:hover {
+      border-color: var(--border-glow);
+      background: rgba(10, 18, 40, 0.8);
+    }
+    .problem-left { display: flex; align-items: center; gap: 16px; }
+    .problem-num {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--neon-blue);
+      opacity: 0.5;
+      min-width: 32px;
+    }
+    .problem-title { font-size: 0.9rem; color: var(--text-primary); }
+    .problem-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+    .badge-hard { background: rgba(248, 89, 218, 0.12); color: var(--neon-pink); border: 1px solid rgba(248, 89, 218, 0.2); }
+    .badge-med { background: rgba(168, 85, 247, 0.12); color: var(--neon-purple); border: 1px solid rgba(168, 85, 247, 0.2); }
+    .badge-easy { background: rgba(15, 245, 200, 0.1); color: var(--neon-cyan); border: 1px solid rgba(15, 245, 200, 0.2); }
+    .problem-actions { display: flex; gap: 8px; align-items: center; }
+    .problem-btn {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      padding: 7px 16px;
+      border-radius: 3px;
+      cursor: none;
+      text-decoration: none;
+      transition: all 0.25s;
+      border: 1px solid;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-dl {
+      color: var(--neon-cyan);
+      border-color: rgba(15, 245, 200, 0.25);
+      background: rgba(15, 245, 200, 0.04);
+    }
+    .btn-dl:hover {
+      background: rgba(15, 245, 200, 0.1);
+      box-shadow: 0 0 12px rgba(15, 245, 200, 0.15);
+    }
+
+    /* =============================================
+       MODALS (LOGIN & ADMIN UPLOAD)
+    ============================================= */
+    .modal-overlay {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(3, 5, 15, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .modal-overlay.active { display: flex; opacity: 1; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--neon-blue);
+      border-radius: 12px;
+      padding: 40px;
+      width: 100%; max-width: 500px;
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+      position: relative;
+      transform: translateY(20px); transition: transform 0.3s;
+    }
+    .modal-overlay.active .modal-box { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 15px; right: 20px;
+      color: var(--text-dim); font-size: 1.5rem; cursor: pointer;
+      background: none; border: none;
+    }
+    .modal-close:hover { color: var(--neon-pink); }
+    .modal-title { font-size: 1.5rem; margin-bottom: 24px; color: var(--text-primary); }
+
+    .logout-btn { 
+      background: transparent; border: none; color: var(--neon-pink); font-family: var(--font-mono); 
+      font-size: 0.7rem; cursor: pointer; text-decoration: underline; margin-top: 15px; 
+      display: block; text-align: center; width: 100%;
+    }
+    
+    #login-error, #upload-loading { display: none; margin-top: 10px; font-family: var(--font-mono); font-size: 0.8rem; text-align: center; }
+    #login-error { color: var(--neon-pink); }
+    #upload-loading { color: var(--neon-cyan); }
+
+    /* =============================================
+       CONTACT SECTION
+    ============================================= */
+    #contact { background: var(--bg-primary); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 80px;
+    }
+    .contact-info-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .contact-info-desc {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+    .social-links { display: flex; flex-direction: column; gap: 14px; }
+    .social-link {
+      display: flex; align-items: center; gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 14px 20px;
+      border: 1px solid var(--glass-border);
+      border-radius: 6px;
+      transition: all 0.3s;
+      background: var(--glass-bg);
+    }
+    .social-link:hover {
+      color: var(--neon-blue);
+      border-color: var(--border-glow);
+      background: rgba(0, 212, 255, 0.04);
+      transform: translateX(6px);
+    }
+    .social-icon {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 4px;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Contact Form */
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-group { position: relative; }
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 6px;
+      padding: 14px 18px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    .form-select { appearance: none; cursor: pointer; }
+    .form-select option { background: var(--bg-secondary); color: var(--text-primary); }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.08), 0 0 20px rgba(0, 212, 255, 0.1);
+      background: rgba(0, 212, 255, 0.03);
+    }
+    .form-textarea { resize: vertical; min-height: 140px; }
+    .form-submit {
+      background: transparent;
+      color: var(--neon-blue);
+      border: 1px solid var(--neon-blue);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 16px 40px;
+      border-radius: 4px;
+      cursor: none;
+      transition: all 0.3s;
+      align-self: flex-start;
+      position: relative; overflow: hidden;
+    }
+    .form-submit::before {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.12), transparent);
+      transition: left 0.4s;
+    }
+    .form-submit:hover::before { left: 100%; }
+    .form-submit:hover {
+      box-shadow: 0 0 25px rgba(0, 212, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--glass-border);
+      padding: 30px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-secondary);
+    }
+    .footer-text {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+    }
+    .footer-text span { color: var(--neon-blue); }
+    .footer-line {
+      width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+      opacity: 0.3;
+    }
+
+    /* =============================================
+       FADE UP ANIMATION
+    ============================================= */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 900px) {
+      section { padding: 80px 32px; }
+      nav { padding: 20px 32px; }
+      nav.scrolled { padding: 14px 32px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      footer { padding: 24px 32px; flex-direction: column; gap: 12px; text-align: center; }
+      .footer-line { display: none; }
+      body { cursor: auto; }
+      #cursor, #cursor-ring { display: none; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 70px 20px; }
+      nav { padding: 18px 20px; }
+      nav.scrolled { padding: 12px 20px; }
+      .hero-headline { font-size: clamp(2.5rem, 12vw, 4.5rem); }
+      .hero-cta { flex-direction: column; }
+      .btn { text-align: center; justify-content: center; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      .hero-scroll { left: 20px; bottom: 20px; }
+      footer { padding: 20px; }
+      .problem-item { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .problem-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <canvas id="canvas-bg"></canvas>
+
+  <nav id="navbar">
+    <a href="#home" class="nav-logo">ghaniyul.dev</a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#osn-archive">OSN Archive</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#" id="open-admin-btn" class="admin-link">Tambah Data (Admin)</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#home" class="mobile-link">Home</a>
+    <a href="#about" class="mobile-link">About</a>
+    <a href="#projects" class="mobile-link">Projects</a>
+    <a href="#osn-archive" class="mobile-link">OSN Archive</a>
+    <a href="#contact" class="mobile-link">Contact</a>
+    <a href="#" id="mobile-admin-btn" class="mobile-link admin-link">Tambah Data (Admin)</a>
+  </div>
+
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-box">
+      <button class="modal-close" id="close-login">&times;</button>
+      <h3 class="modal-title" style="color: var(--neon-pink);">Admin Access Required</h3>
+      <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim); margin-bottom: 20px;">
+        Silakan login terlebih dahulu untuk mengakses form manajemen database OSN.
+      </p>
+      <form class="contact-form" id="admin-login-form">
+        <div class="form-group">
+          <label class="form-label" for="admin-email">Email Admin</label>
+          <input id="admin-email" type="email" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="admin-password">Password</label>
+          <input id="admin-password" type="password" class="form-input" required />
+        </div>
+        <button type="submit" class="form-submit" style="color: var(--neon-pink); border-color: var(--neon-pink); width: 100%; text-align: center;" id="submit-login-btn">
+          Login Verifikasi
+        </button>
+        <div id="login-error">Akses Ditolak. Kredensial tidak valid.</div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="upload-modal">
+    <div class="modal-box">
+      <button class="modal-close" id="close-upload">&times;</button>
+      <h3 class="modal-title">Tambah Soal OSN Baru</h3>
+      <form class="contact-form" id="admin-upload-form">
+        <div class="form-group">
+          <label class="form-label" for="soal-judul">Judul Soal</label>
+          <input id="soal-judul" type="text" class="form-input" placeholder="Contoh: Kinematika Rotasi..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="soal-kategori">Kategori</label>
+          <select id="soal-kategori" class="form-select" required>
+            <option value="fisika">Fisika</option>
+            <option value="biologi">Biologi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="soal-level">Tingkat Kesulitan</label>
+          <select id="soal-level" class="form-select" required>
+            <option value="EASY">EASY</option>
+            <option value="MED">MED</option>
+            <option value="HARD">HARD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="soal-url">Link URL File (Google Drive dll.)</label>
+          <input id="soal-url" type="url" class="form-input" placeholder="https://drive.google.com/file/d/..." required />
+          <p style="font-size: 0.65rem; color: var(--text-dim); margin-top: 6px;">*Pastikan akses link Google Drive diatur ke "Siapa saja yang memiliki link".</p>
+        </div>
+        <button type="submit" class="form-submit" style="width: 100%; text-align: center;" id="submit-upload-btn">
+          Simpan ke Database
+        </button>
+        <div id="upload-loading">Sedang menyimpan data... Mohon tunggu.</div>
+        
+        <button type="button" class="logout-btn" id="logout-btn">Akhiri Sesi Admin (Logout)</button>
+      </form>
+    </div>
+  </div>
+
+  <section id="home">
+    <div class="hero-inner">
+      <div class="hero-badge">STATUS: LIVE SECURE DATABASE</div>
+
+      <h1 class="hero-headline">
+        Hi, I'm<br>
+        <span class="name-accent">Ghaniyul.</span>
+      </h1>
+
+      <p class="hero-sub">
+        <span id="typewriter"></span><span class="typewriter-cursor"></span>
+      </p>
+
+      <div class="hero-cta">
+        <a href="#osn-archive" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Lihat Arsip OSN
+        </a>
+        <a href="#projects" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Jelajahi Portofolio
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      SCROLL TO EXPLORE
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="reveal">
+      <p class="section-label">about me</p>
+      <h2 class="section-title">Logika. Kode. Kreasi.</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>
+          Saya <strong>mahasiswa program studi Teknik Informatika di ITB</strong> yang antusias memecahkan masalah kompleks melalui pemodelan matematika, pemrograman, dan algoritma.
+        </p>
+        <p>
+          Saya menggabungkan <strong>logika akademis</strong> dengan implementasi teknologi nyata — dari optimasi sistem antrean hingga deteksi objek real-time menggunakan deep learning.
+        </p>
+        <p>
+          Sebagai <strong>OSN Tutor</strong>, saya bisa membantu anda mengasah kemampuan pemecahan masalah tingkat lanjut.
+        </p>
+
+        <div class="skills-wrap">
+          <div class="skills-label">// tech stack</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">C / C++</span>
+            <span class="skill-tag">YOLOv8</span>
+            <span class="skill-tag">ESP32</span>
+            <span class="skill-tag">Fisika</span>
+            <span class="skill-tag">Biologi</span>
+            <span class="skill-tag">Matematika</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-stats reveal">
+        <div class="stat-card">
+          <span class="stat-number">∞</span>
+          <span class="stat-label">Problems Solved</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">3+</span>
+          <span class="stat-label">Active Projects</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">ITB</span>
+          <span class="stat-label">Teknik Informatika</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">OSN</span>
+          <span class="stat-label">Tutor & Mentor</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="reveal">
+      <p class="section-label">projects</p>
+      <h2 class="section-title">Yang Telah Dibangun</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="projects-grid">
+
+      <div class="project-card reveal">
+        <div class="project-glow"></div>
+        <span class="project-icon">🤖</span>
+        <div class="project-num">PROJECT_01</div>
+        <h3 class="project-title">Pemilah Sampah Pintar</h3>
+        <p class="project-desc">
+          Sistem deteksi sampah secara real-time menggunakan computer vision. Model dilatih dengan YOLOv8 dan diintegrasikan dengan mikrokontroler ESP32 untuk aktuasi fisik otomatis.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Python</span>
+          <span class="project-tag">YOLOv8</span>
+          <span class="project-tag">ESP32</span>
+          <span class="project-tag">Computer Vision</span>
+          <span class="project-tag">IoT</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-glow"></div>
+        <span class="project-icon">📊</span>
+        <div class="project-num">PROJECT_02</div>
+        <h3 class="project-title">Optimasi Antrean GKU 3</h3>
+        <p class="project-desc">
+          Pemodelan matematis antrean pada Gedung Kuliah Umum 3 ITB menggunakan Single-Server Queueing Theory (M/M/1) untuk menganalisis tingkat kedatangan dan waktu layanan optimal.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Queue Theory</span>
+          <span class="project-tag">M/M/1 Model</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">Statistics</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-glow"></div>
+        <span class="project-icon">📈</span>
+        <div class="project-num">PROJECT_03</div>
+        <h3 class="project-title">Analisis Pasar Saham</h3>
+        <p class="project-desc">
+          Studi korelasi kuantitatif antara saham BBCA dan indeks IHSG menggunakan metode statistik untuk mengidentifikasi pola pergerakan harga dan potensi prediktabilitas.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Data Analysis</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">Correlation</span>
+          <span class="project-tag">Finance</span>
+          <span class="project-tag">Visualization</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="osn-archive">
+    <div class="reveal">
+      <p class="section-label">osn archive</p>
+      <h2 class="section-title">Arsip Olimpiade (Live Database)</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <p class="osn-intro reveal">
+      Kumpulan soal-soal <strong style="color:var(--text-primary)">Olimpiade Sains Nasional (OSN)</strong> yang dirancang khusus untuk melatih logika dan pemecahan masalah tingkat lanjut. Data soal terhubung secara real-time dari Firebase Cloud.
+    </p>
+
+    <div class="osn-tabs reveal">
+      <button class="osn-tab active" data-tab="fisika">Fisika</button>
+      <button class="osn-tab" data-tab="biologi">Biologi</button>
+    </div>
+
+    <div class="osn-content active reveal" id="tab-fisika"><div class="problem-list" id="list-fisika"><p style="color:var(--text-dim); font-family:var(--font-mono); font-size:0.8rem;">Loading data dari server...</p></div></div>
+    <div class="osn-content" id="tab-biologi"><div class="problem-list" id="list-biologi"><p style="color:var(--text-dim); font-family:var(--font-mono); font-size:0.8rem;">Loading data dari server...</p></div></div>
+  </section>
+
+  <section id="contact">
+    <div class="reveal">
+      <p class="section-label">contact</p>
+      <h2 class="section-title">Let's Connect</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <h3 class="contact-info-title">Mulai Percakapan</h3>
+        <p class="contact-info-desc">
+          Tertarik berkolaborasi, berdiskusi soal informatika, atau sekadar menyapa? Pintu selalu terbuka.
+        </p>
+
+        <div class="social-links">
+          <a href="https://github.com" target="_blank" rel="noopener" class="social-link">
+            <div class="social-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            </div>
+            GitHub — @ghaniyul
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener" class="social-link">
+            <div class="social-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </div>
+            LinkedIn — Ghaniyul
+          </a>
+          <a href="mailto:ghaniyul@example.com" class="social-link">
+            <div class="social-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            ghaniyul@example.com
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <form class="contact-form" id="main-contact-form">
+          <div class="form-group">
+            <label class="form-label" for="name">Nama</label>
+            <input id="name" type="text" class="form-input" placeholder="John Doe" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input id="email" type="email" class="form-input" placeholder="john@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="message">Pesan</label>
+            <textarea id="message" class="form-textarea" placeholder="Halo Ghaniyul, saya ingin berdiskusi tentang..." required></textarea>
+          </div>
+          <button type="submit" class="form-submit" id="submit-contact-btn">
+            Kirim Pesan →
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-text">Designed with <span>logic & code</span> by Ghaniyul.</p>
+    <div class="footer-line"></div>
+    <p class="footer-text" style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-dim);">
+      © 2026 Ghaniyul
+    </p>
+  </footer>
+
+  <script type="module">
+    // 1. IMPORT FIRESTORE & AUTH SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
+
+    // 2. FIREBASE CONFIGURATION (Milik Anda)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAslGtwOS7-Yx8a7c6ZXZwJeEbf_9JvkfM",
+      authDomain: "osn-archive-ghaniyul.firebaseapp.com",
+      projectId: "osn-archive-ghaniyul",
+      storageBucket: "osn-archive-ghaniyul.firebasestorage.app",
+      messagingSenderId: "691265443668",
+      appId: "1:691265443668:web:bf2db669d355e45e161ac1"
+    };
+
+    // 3. INITIALIZE APP, DB, & AUTH
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // ==========================================
+    // UI & ANIMATIONS LOGIC
+    // ==========================================
+    const cursor = document.getElementById('cursor'); 
+    const cursorRing = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { 
+      mx = e.clientX; my = e.clientY; 
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; 
+    });
+    
+    function animateRing() { 
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; 
+      cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px'; 
+      requestAnimationFrame(animateRing); 
+    }
+    animateRing();
+    
+    function attachCursorEvents() { 
+      document.querySelectorAll('a, button, input, textarea, select, .project-card, .problem-item, .stat-card, .osn-tab').forEach(el => { 
+        el.addEventListener('mouseenter', () => { 
+          cursor.style.width = '6px'; cursor.style.height = '6px';
+          cursorRing.style.width = '52px'; cursorRing.style.height = '52px';
+          cursorRing.style.borderColor = 'rgba(0, 212, 255, 0.7)'; 
+        }); 
+        el.addEventListener('mouseleave', () => { 
+          cursor.style.width = '12px'; cursor.style.height = '12px';
+          cursorRing.style.width = '36px'; cursorRing.style.height = '36px';
+          cursorRing.style.borderColor = 'rgba(0, 212, 255, 0.4)'; 
+        }); 
+      }); 
+    }
+    attachCursorEvents();
+
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 50); });
+    
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    hamburger.addEventListener('click', () => { hamburger.classList.toggle('open'); mobileMenu.classList.toggle('active'); });
+    document.querySelectorAll('.mobile-link').forEach(link => { link.addEventListener('click', () => { hamburger.classList.remove('open'); mobileMenu.classList.remove('active'); }); });
+
+    /* ----- TYPEWRITER EFFECT ----- */
+    const phrases = [
+      'Informatics Student @ ITB',
+      'OSN Tutor & Mentor',
+      'AI & Data Enthusiast',
+      'Problem Solver, always.'
+    ];
+    let pIdx = 0, cIdx = 0, deleting = false;
+    const tw = document.getElementById('typewriter');
+    function typeWrite() {
+      const phrase = phrases[pIdx];
+      if (!deleting) {
+        tw.textContent = phrase.slice(0, ++cIdx);
+        if (cIdx === phrase.length) { deleting = true; setTimeout(typeWrite, 2000); return; }
+      } else {
+        tw.textContent = phrase.slice(0, --cIdx);
+        if (cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; }
+      }
+      setTimeout(typeWrite, deleting ? 40 : 70);
+    }
+    typeWrite();
+
+    /* ----- SCROLL REVEAL ----- */
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => { if (e.isIntersecting) { e.target.style.transitionDelay = (i * 0.05) + 's'; e.target.classList.add('visible'); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => revealObs.observe(r));
+
+    document.querySelectorAll('.osn-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.osn-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.osn-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ----- CONTACT FORM HANDLER ----- */
+    document.getElementById('main-contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-contact-btn');
+      btn.textContent = 'Terkirim ✓'; btn.style.color = 'var(--neon-cyan)'; btn.style.borderColor = 'var(--neon-cyan)'; btn.style.boxShadow = '0 0 20px rgba(15,245,200,0.3)';
+      setTimeout(() => { btn.textContent = 'Kirim Pesan →'; btn.style.color = ''; btn.style.borderColor = ''; btn.style.boxShadow = ''; e.target.reset(); }, 3000);
+    });
+
+    // ==========================================
+    // AUTHENTICATION & MODAL LOGIC
+    // ==========================================
+    let currentUser = null;
+    
+    // Pantau status login
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+    });
+
+    const loginModal = document.getElementById('login-modal');
+    const uploadModal = document.getElementById('upload-modal');
+
+    // Fungsi klik "Tambah Data (Admin)"
+    function handleAdminClick(e) {
+      e.preventDefault();
+      document.getElementById('mobile-menu').classList.remove('active');
+      hamburger.classList.remove('open');
+      
+      if (currentUser) {
+        // Jika sudah login, langsung buka modal Upload
+        uploadModal.classList.add('active');
+      } else {
+        // Jika belum login, buka modal Login
+        loginModal.classList.add('active');
+      }
+    }
+
+    document.getElementById('open-admin-btn').addEventListener('click', handleAdminClick);
+    document.getElementById('mobile-admin-btn').addEventListener('click', handleAdminClick);
+
+    // Tutup Modal
+    document.getElementById('close-login').addEventListener('click', () => loginModal.classList.remove('active'));
+    document.getElementById('close-upload').addEventListener('click', () => uploadModal.classList.remove('active'));
+
+    // Submit Form Login
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value;
+      const pass = document.getElementById('admin-password').value;
+      const btn = document.getElementById('submit-login-btn');
+      const err = document.getElementById('login-error');
+      
+      btn.textContent = "Verifikasi...";
+      err.style.display = 'none';
+
+      signInWithEmailAndPassword(auth, email, pass)
+        .then((userCredential) => {
+          // Sukses login
+          e.target.reset();
+          loginModal.classList.remove('active');
+          uploadModal.classList.add('active');
+          btn.textContent = "Login Verifikasi";
+        })
+        .catch((error) => {
+          // Gagal login
+          err.style.display = 'block';
+          btn.textContent = "Login Verifikasi";
+        });
+    });
+
+    // Tombol Logout
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      signOut(auth).then(() => {
+        uploadModal.classList.remove('active');
+        alert("Sesi Admin telah diakhiri.");
+      });
+    });
+
+    // ==========================================
+    // FIRESTORE LOGIC (FETCH & UPLOAD)
+    // ==========================================
+    async function fetchAndRenderProblems() {
+      try {
+        const q = query(collection(db, "osn_problems"), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
+        const categories = ['fisika', 'biologi'];
+        categories.forEach(cat => document.getElementById(`list-${cat}`).innerHTML = '');
+
+        let count = { 'fisika':0, 'biologi':0 };
+
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          const cat = data.category;
+          if(categories.includes(cat)) {
+            count[cat]++;
+            const num = count[cat].toString().padStart(2, '0');
+            let badgeClass = data.level === 'HARD' ? 'badge-hard' : (data.level === 'MED' ? 'badge-med' : 'badge-easy');
+            
+            const html = `
+              <div class="problem-item">
+                <div class="problem-left">
+                  <span class="problem-num">${num}</span>
+                  <span class="problem-title">${data.title}</span>
+                  <span class="problem-badge ${badgeClass}">${data.level}</span>
+                </div>
+                <div class="problem-actions">
+                  <a href="${data.fileUrl}" target="_blank" rel="noopener" class="problem-btn btn-dl">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Buka PDF
+                  </a>
+                </div>
+              </div>`;
+            document.getElementById(`list-${cat}`).insertAdjacentHTML('beforeend', html);
+          }
+        });
+
+        categories.forEach(cat => {
+          if(count[cat] === 0) document.getElementById(`list-${cat}`).innerHTML = '<p style="color:var(--text-dim); font-family:var(--font-mono); font-size:0.8rem; padding:10px 0;">Belum ada soal di kategori ini.</p>';
+        });
+        
+        attachCursorEvents();
+      } catch (error) { console.error("Error fetching data:", error); }
+    }
+    fetchAndRenderProblems();
+
+    document.getElementById('admin-upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('soal-judul').value;
+      const category = document.getElementById('soal-kategori').value;
+      const level = document.getElementById('soal-level').value;
+      const fileUrl = document.getElementById('soal-url').value;
+      const submitBtn = document.getElementById('submit-upload-btn');
+      const loadingText = document.getElementById('upload-loading');
+      
+      submitBtn.disabled = true; loadingText.style.display = 'block';
+
+      try {
+        await addDoc(collection(db, "osn_problems"), { title, category, level, fileUrl, createdAt: new Date() });
+        e.target.reset(); uploadModal.classList.remove('active');
+        fetchAndRenderProblems(); 
+        document.querySelector(`.osn-tab[data-tab="${category}"]`).click();
+      } catch (error) {
+        alert("Gagal menyimpan! Pastikan Anda sudah login dan Rules Firestore sudah dikonfigurasi.");
+      } finally {
+        submitBtn.disabled = false; loadingText.style.display = 'none';
+      }
+    });
+
+    // ==========================================
+    // FULL PARTICLE CANVAS BACKGROUND
+    // ==========================================
+    (function() {
+      const canvas = document.getElementById('canvas-bg');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles, mouse = { x: -9999, y: -9999 };
+      const N = 80, LINK_DIST = 140, MOUSE_DIST = 180;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      document.addEventListener('mousemove', e => {
+        mouse.x = e.clientX; mouse.y = e.clientY;
+      });
+
+      function Particle() {
+        this.x = Math.random() * W;
+        this.y = Math.random() * H;
+        this.vx = (Math.random() - 0.5) * 0.35;
+        this.vy = (Math.random() - 0.5) * 0.35;
+        this.r = Math.random() * 1.5 + 0.5;
+      }
+      Particle.prototype.update = function() {
+        this.x += this.vx; this.y += this.vy;
+        if (this.x < 0 || this.x > W) this.vx *= -1;
+        if (this.y < 0 || this.y > H) this.vy *= -1;
+        // gentle attraction to mouse
+        const dx = mouse.x - this.x, dy = mouse.y - this.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < MOUSE_DIST) {
+          this.vx += dx / d * 0.012;
+          this.vy += dy / d * 0.012;
+          // dampen
+          this.vx *= 0.97; this.vy *= 0.97;
+        }
+      };
+
+      particles = Array.from({length: N}, () => new Particle());
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => p.update());
+
+        // draw connections
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if (d < LINK_DIST) {
+              const alpha = (1 - d / LINK_DIST) * 0.25;
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(0, 212, 255, ${alpha})`;
+              ctx.lineWidth = 0.5;
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+          // mouse links
+          const dmx = particles[i].x - mouse.x;
+          const dmy = particles[i].y - mouse.y;
+          const dm = Math.sqrt(dmx*dmx + dmy*dmy);
+          if (dm < MOUSE_DIST) {
+            const alpha = (1 - dm / MOUSE_DIST) * 0.55;
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 212, 255, ${alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+
+        // draw particles
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 212, 255, 0.55)';
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+
+</body>
+</html>
